@@ -17,10 +17,16 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.9","3.10","3.11", "3.12"]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     - uses: actions/checkout@v4
     - uses: ./.github/actions/base-cache
       with:
@@ -31,8 +37,14 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.9","3.10","3.11", "3.12"]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     - uses: actions/checkout@v4
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
@@ -45,8 +57,14 @@ jobs:
     strategy:
       matrix:
         python-version: [ "3.9","3.10","3.11","3.12" ]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     steps:
+      # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+      - name: Install system packages (sionic-onprem)
+        run: |
+          sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends build-essential
       - uses: actions/checkout@v4
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -59,8 +77,14 @@ jobs:
     strategy:
       matrix:
         python-version: [ "3.12" ]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     steps:
+      # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+      - name: Install system packages (sionic-onprem)
+        run: |
+          sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends build-essential
       - uses: actions/checkout@v4
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -82,9 +106,15 @@ jobs:
         python-version: ["3.9","3.10","3.11"]
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     needs: [setup, changelog]
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     - uses: actions/checkout@v4
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
@@ -100,14 +130,14 @@ jobs:
         make check
 
   shellcheck:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     steps:
       - uses: actions/checkout@v4
       - name: ShellCheck
         uses: ludeeus/action-shellcheck@master
 
   shfmt:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     steps:
       - uses: actions/checkout@v4
       - name: setup shfmt
@@ -120,11 +150,17 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.9","3.10","3.11", "3.12"]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     needs: [setup, lint]
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     - uses: actions/checkout@v4
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
@@ -160,12 +196,18 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.10"]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
       UNSTRUCTURED_HF_TOKEN: ${{ secrets.HF_TOKEN }}
     needs: [setup, lint]
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     - uses: actions/checkout@v4
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
@@ -193,11 +235,17 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.10"]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     needs: [setup, lint]
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     - uses: actions/checkout@v4
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
@@ -220,11 +268,17 @@ jobs:
       matrix:
         python-version: ["3.10"]
         extra: ["csv", "docx", "odt", "markdown", "pypandoc", "msg", "pdf-image", "pptx", "xlsx"]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     needs: [setup, lint, test_unit_no_extras]
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     - uses: actions/checkout@v4
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
@@ -262,11 +316,17 @@ jobs:
     strategy:
       matrix:
         python-version: [ "3.9","3.10" ]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     needs: [setup]
     steps:
+      # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+      - name: Install system packages (sionic-onprem)
+        run: |
+          sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends build-essential
       - uses: actions/checkout@v4
       - uses: ./.github/actions/base-ingest-cache
         with:
@@ -276,11 +336,17 @@ jobs:
     strategy:
       matrix:
         python-version: [ "3.9","3.10" ]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     needs: [ setup_ingest, lint ]
     steps:
+      # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+      - name: Install system packages (sionic-onprem)
+        run: |
+          sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends build-essential
       # actions/checkout MUST come before auth
       - uses: 'actions/checkout@v4'
       - name: Set up Python ${{ matrix.python-version }}
@@ -304,11 +370,17 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.9","3.10"]
-    runs-on: ubuntu-latest-m
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     needs: [setup_ingest, lint]
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     # actions/checkout MUST come before auth
     - uses: 'actions/checkout@v4'
     - name: Set up Python ${{ matrix.python-version }}
@@ -391,11 +463,17 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.9","3.10"]
-    runs-on: ubuntu-latest-m
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     needs: [setup_ingest, lint]
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     # actions/checkout MUST come before auth
     - uses: 'actions/checkout@v4'
     - name: Set up Python ${{ matrix.python-version }}
@@ -462,9 +540,15 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.9","3.10","3.11", "3.12"]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     needs: [setup_ingest, lint]
     steps:
+      # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+      - name: Install system packages (sionic-onprem)
+        run: |
+          sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends build-essential
       - uses: 'actions/checkout@v4'
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -485,11 +569,17 @@ jobs:
       matrix:
         # NOTE(yuming): Unstructured API only use Python 3.10
         python-version: ["3.10"]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     needs: [setup, lint]
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     - uses: actions/checkout@v4
     - name: Setup virtual environment
       uses: ./.github/actions/base-cache
@@ -527,7 +617,7 @@ jobs:
         make test-unstructured-api-unit
 
   changelog:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     steps:
     # need to checkout otherwise paths-filter will fail on merge-queue trigger
     - uses: actions/checkout@v4
@@ -545,9 +635,15 @@ jobs:
   # TODO - figure out best practice for caching docker images
   # (Using the virtualenv to get pytest)
   test_dockerfile:
-    runs-on: ubuntu-latest-m
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     needs: [ setup, lint ]
     steps:
+      # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+      - name: Install system packages (sionic-onprem)
+        run: |
+          sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends build-essential
       - uses: actions/checkout@v4
       - name: Test Dockerfile
         run: |

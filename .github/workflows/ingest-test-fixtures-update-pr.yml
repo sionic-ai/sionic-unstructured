@@ -12,21 +12,33 @@ permissions:
 
 jobs:
   setup:
-    runs-on: ubuntu-latest-m
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     - uses: actions/checkout@v3
     - uses: ./.github/actions/base-cache
       with:
         python-version: ${{ env.PYTHON_VERSION }}
 
   setup_ingest:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     needs: [setup]
     steps:
+      # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+      - name: Install system packages (sionic-onprem)
+        run: |
+          sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends build-essential
       - uses: actions/checkout@v3
       - uses: ./.github/actions/base-ingest-cache
         with:
@@ -34,11 +46,17 @@ jobs:
           check-only: 'true'
 
   update-fixtures-and-pr:
-    runs-on: ubuntu-latest-m
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     needs: [setup_ingest]
     steps:
+      # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+      - name: Install system packages (sionic-onprem)
+        run: |
+          sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends build-essential
       # actions/checkout MUST come before auth
       - uses: 'actions/checkout@v4'
       - name: Set up Python ${{ env.PYTHON_VERSION }}

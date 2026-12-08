@@ -9,7 +9,7 @@ on:
 
 jobs:
   check-version:  
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     steps:
       - name: Checkout codes
         uses: actions/checkout@v4 
