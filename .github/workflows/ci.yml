@@ -140,8 +140,16 @@ jobs:
     runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     steps:
       - uses: actions/checkout@v4
+      # mfinelli/setup-shfmt renames its download from $RUNNER_TEMP into ~/bin, which fails with EXDEV on
+      # sionic-onprem (different filesystems); download straight into a directory on PATH instead.
       - name: setup shfmt
-        uses: mfinelli/setup-shfmt@v3
+        env:
+          SHFMT_VERSION: v3.15.0
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bin/shfmt" "https://github.com/mvdan/sh/releases/download/${SHFMT_VERSION}/shfmt_${SHFMT_VERSION}_linux_amd64"
+          chmod +x "$RUNNER_TEMP/bin/shfmt"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Run shfmt
         run: shfmt -i 2 -d .
 
