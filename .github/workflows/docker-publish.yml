@@ -13,7 +13,7 @@ env:
 
 jobs:
   set-short-sha:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     outputs:
       short_sha: ${{ steps.set_short_sha.outputs.short_sha }}
     steps:
@@ -25,11 +25,17 @@ jobs:
     strategy:
       matrix:
         docker-platform: ["linux/arm64", "linux/amd64"]
-    runs-on: ubuntu-latest-m
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     needs: set-short-sha
     env:
       SHORT_SHA: ${{ needs.set-short-sha.outputs.short_sha }}
     steps:
+    # sionic-onprem runner image lacks tools ubuntu-latest preinstalls; archive.ubuntu.com is slow from the runner, so use the kakao mirror.
+    - name: Install system packages (sionic-onprem)
+      run: |
+        sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#http://mirror.kakao.com/ubuntu#g' /etc/apt/sources.list.d/*.sources
+        sudo apt-get update -o Acquire::Retries=3
+        sudo apt-get install -y --no-install-recommends build-essential
     - name: Set up Docker
       # Use the `docker` driver for AMD builds because the `docker-container` driver may fail to locally load the built image.
       # This could be due to the larger size of the AMD build and the `docker-container` driver needing to load the tarball.
@@ -76,7 +82,7 @@ jobs:
         ARCH=$(cut -d "/" -f2 <<< ${{ matrix.docker-platform }})
         docker push "$DOCKER_BUILD_REPOSITORY:$ARCH-$SHORT_SHA"
   publish-images:
-    runs-on: ubuntu-latest-m
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     needs: [set-short-sha, build-images]
     env:
       SHORT_SHA: ${{ needs.set-short-sha.outputs.short_sha }}

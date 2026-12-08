@@ -10,7 +10,7 @@ on:
 
 jobs:
   docs:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'sionic-onprem' }}
     steps:
     - uses: actions/checkout@v3
     - name: Build HTML
